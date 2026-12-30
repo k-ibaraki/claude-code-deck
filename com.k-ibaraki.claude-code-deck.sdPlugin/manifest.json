@@ -1,0 +1,99 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "com.k-ibaraki.claude-code-deck",
+  "Name": "Claude Code Deck",
+  "Version": "0.1.0.0",
+  "Author": "k-ibaraki",
+  "Description": "Claude Code のセッションの状態と、プランの使用量を表示します。",
+  "Category": "Claude Code Deck",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.mjs",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "mac",
+      "MinimumVersion": "13"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "Name": "セッション",
+      "UUID": "com.k-ibaraki.claude-code-deck.session",
+      "Icon": "imgs/session",
+      "Tooltip": "対応待ちのセッションを優先して表示します。押すと次のセッションに移ります。",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/session-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "使用量：5時間",
+      "UUID": "com.k-ibaraki.claude-code-deck.usage-five-hour",
+      "Icon": "imgs/usage",
+      "Tooltip": "5時間枠の使用率です。押すと更新します。",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/usage-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "使用量：週",
+      "UUID": "com.k-ibaraki.claude-code-deck.usage-week",
+      "Icon": "imgs/usage",
+      "Tooltip": "週の枠の使用率です。押すと更新します。",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/usage-key",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "Name": "使用量：モデル別",
+      "UUID": "com.k-ibaraki.claude-code-deck.usage-models",
+      "Icon": "imgs/usage",
+      "Tooltip": "モデルごとの週の使用率です。押すと更新します。",
+      "Controllers": [
+        "Keypad"
+      ],
+      "DisableAutomaticStates": true,
+      "SupportedInMultiActions": false,
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/usage-key",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

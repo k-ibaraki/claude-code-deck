@@ -1,0 +1,24 @@
+{
+  "name": "claude-code-deck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code のセッションとプラン使用量を Stream Deck に表示する macOS 用プラグイン",
+  "scripts": {
+    "build": "esbuild src/plugin.ts --bundle --platform=node --target=node24 --format=esm --outfile=com.k-ibaraki.claude-code-deck.sdPlugin/bin/plugin.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "check": "tsc --noEmit",
+    "test": "node --test 'test/*.test.ts'",
+    "deck:validate": "streamdeck validate com.k-ibaraki.claude-code-deck.sdPlugin",
+    "deck:link": "streamdeck link com.k-ibaraki.claude-code-deck.sdPlugin",
+    "deck:restart": "streamdeck restart com.k-ibaraki.claude-code-deck"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.9"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.8",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
