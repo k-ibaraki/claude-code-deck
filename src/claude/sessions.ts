@@ -14,6 +14,8 @@ export interface Session {
   waitingFor?: string;
   /** 今の状態になった時刻（ミリ秒） */
   since: number;
+  /** 作業を終えて指示待ちに戻った時刻。作業中や、まだ何も頼んでいないセッションには無い。 */
+  finishedAt?: number;
 }
 
 const PHASES: Record<string, Phase> = { waiting: "waiting", busy: "working", running: "working" };
@@ -24,14 +26,17 @@ export function parseSession(raw: unknown): Session | undefined {
   if (typeof r.pid !== "number" || r.pid <= 0 || typeof r.cwd !== "string") return undefined;
 
   const named = typeof r.name === "string" && r.name.trim() !== "" && r.nameSource !== "derived";
-  const since = [r.statusUpdatedAt, r.updatedAt, r.startedAt].find((t) => typeof t === "number");
+  const since = [r.statusUpdatedAt, r.updatedAt, r.startedAt].find((t) => typeof t === "number") ?? 0;
+  const phase = PHASES[String(r.status)] ?? "idle";
   return {
     pid: r.pid,
     cwd: r.cwd,
     title: named ? (r.name as string).trim() : undefined,
-    phase: PHASES[String(r.status)] ?? "idle",
+    phase,
     waitingFor: typeof r.waitingFor === "string" ? r.waitingFor : undefined,
-    since: since ?? 0,
+    since,
+    // promptedAt は、一度でも指示を出したセッションにだけある。
+    finishedAt: phase === "idle" && typeof r.promptedAt === "number" ? since : undefined,
   };
 }
 

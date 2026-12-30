@@ -16,6 +16,12 @@ test("状態を読み替える", () => {
   assert.equal(waiting?.waitingFor, "permission prompt");
 });
 
+test("指示を出したことがあり、今は指示待ちのものだけ、作業を終えた時刻を持つ", () => {
+  assert.equal(parseSession({ ...raw, status: "idle", promptedAt: 3 })?.finishedAt, 5);
+  assert.equal(parseSession({ ...raw, status: "busy", promptedAt: 3 })?.finishedAt, undefined);
+  assert.equal(parseSession({ ...raw, status: "idle" })?.finishedAt, undefined);
+});
+
 test("フォルダ名から作られただけの名前は題名にしない", () => {
   assert.equal(parseSession(raw)?.title, "ログイン画面の修正");
   assert.equal(parseSession({ ...raw, name: "app-b9", nameSource: "derived" })?.title, undefined);

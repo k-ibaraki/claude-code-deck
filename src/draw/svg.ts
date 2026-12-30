@@ -88,6 +88,13 @@ export function bar(percent: number, y: number, height: number, color: string, t
   return rect(full, track) + (filled > 0 ? rect(Math.max(filled, height), color) : "");
 }
 
+/** 2 つの色（#rrggbb）を混ぜる。ratio が 0 なら from、1 なら to になる。 */
+export function mix(from: string, to: string, ratio: number): string {
+  const channel = (color: string, at: number) => Number.parseInt(color.slice(at, at + 2), 16);
+  const mixed = [1, 3, 5].map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * ratio));
+  return `#${mixed.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export function tile(background: string, ...body: string[]): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}"><rect width="${SIZE}" height="${SIZE}" fill="${background}"/>${body.join("")}</svg>`;
 }

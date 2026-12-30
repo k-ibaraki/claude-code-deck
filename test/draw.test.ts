@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Session } from "../src/claude/sessions.ts";
 import type { UsageSnapshot } from "../src/claude/usage.ts";
-import { drawSession } from "../src/draw/session.ts";
+import { drawSession, type SessionView } from "../src/draw/session.ts";
 import { fitLine, wrap } from "../src/draw/svg.ts";
 import { drawUsage, formatDuration } from "../src/draw/usage.ts";
 
@@ -33,17 +33,37 @@ test("残り時間を読みやすくする", () => {
 });
 
 const session: Session = { pid: 1, cwd: "/", phase: "waiting", waitingFor: "permission prompt", title: "<b>&題名", since: 0 };
+const view: SessionView = { session, project: { name: "app", branch: "main" }, finished: false, waiting: 2, working: 3 };
 
 test("セッションキー", () => {
-  const view = { session, project: { name: "app", branch: "main" }, waiting: 2, working: 3 };
-  const svg = drawSession(view);
+  const svg = drawSession(view, 0);
   assert.match(svg, /許可待ち/);
-  assert.match(svg, /待ち2・作業中3/);
   assert.ok(!svg.includes("<b>"));
-  assert.match(drawSession({ ...view, session: { ...session, waitingFor: "input needed" } }), /入力待ち/);
-  assert.match(drawSession({ ...view, session: { ...session, title: undefined } }), />main</);
-  assert.match(drawSession({ ...view, place: { index: 1, total: 18 } }), /2 \/ 18/);
-  assert.match(drawSession(undefined), /なし/);
+  assert.match(drawSession({ ...view, session: { ...session, waitingFor: "input needed" } }, 0), /入力待ち/);
+  assert.match(drawSession({ ...view, session: { ...session, title: undefined } }, 0), />main</);
+  assert.match(drawSession({ ...view, session: { ...session, phase: "idle" } }, 0), /待機中/);
+  assert.match(drawSession({ ...view, session: { ...session, phase: "idle" }, finished: true }, 0), /完了/);
+  assert.match(drawSession(undefined, 0), /なし/);
+});
+
+test("件数は点の数で表し、切り替えている間は何件目かの表示に替える", () => {
+  const dots = (v: SessionView) => drawSession(v, 0).match(/cy="133"/g)?.length ?? 0;
+  assert.equal(dots(view), 5);
+  assert.equal(dots({ ...view, waiting: 0, working: 0 }), 0);
+  assert.equal(dots({ ...view, working: 30 }), 32);
+  const browsing = { ...view, place: { index: 1, total: 18 } };
+  assert.equal(dots(browsing), 0);
+  assert.match(drawSession(browsing, 0), /2 \/ 18/);
+});
+
+test("待機中だけは動かさない", () => {
+  const moves = (v: SessionView) => drawSession(v, 0.1) !== drawSession(v, 0.3);
+  assert.ok(moves(view));
+  assert.ok(moves({ ...view, session: { ...session, waitingFor: "input needed" } }));
+  assert.ok(moves({ ...view, session: { ...session, phase: "working" } }));
+  const idle: SessionView = { ...view, session: { ...session, phase: "idle" } };
+  assert.ok(moves({ ...idle, finished: true }));
+  assert.ok(!moves(idle));
 });
 
 test("使用量キー", () => {
